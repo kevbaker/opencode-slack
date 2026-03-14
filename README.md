@@ -52,13 +52,35 @@ This bridge makes it trivial for agents to ask, wait for your answer, and contin
 
 ## Quick Start
 
-### Prerequisites
+### One-Line Install (Recommended)
+
+Install as a daemon with a single command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kevbaker/opencode-slack-bridge/main/install.sh | bash
+```
+
+This will:
+- ✅ Install Bun (if needed)
+- ✅ Build and install the `ask-human` binary
+- ✅ Set up daemon/service (launchd for macOS, systemd for Linux)
+- ✅ Create log directories
+
+After installation, edit the daemon config with your Slack tokens and start it. See the post-install instructions.
+
+---
+
+### Manual Installation
+
+If you prefer to install manually or want to contribute:
+
+#### Prerequisites
 
 - [Bun](https://bun.sh) installed (`curl -fsSL https://bun.sh/install | bash`)
 - A Slack workspace where you're an admin
 - OpenCode installed
 
-### 1. Create Slack App
+#### 1. Create Slack App
 
 1. Go to https://api.slack.com/apps and click **Create New App** → **From scratch**
 2. Name it "OpenCode Bridge" and select your workspace
@@ -96,14 +118,14 @@ cp .env.example .env
 #   SLACK_CHANNEL_ID=C01234567890
 ```
 
-### 3. Start Bridge
+#### 3. Start Bridge
 
 **Option A: Run directly with Bun**
 ```bash
 bun src/bridge.ts
 ```
 
-**Option B: Build and install as a binary** (Recommended)
+**Option B: Build and install as a binary**
 ```bash
 # Build standalone binary (requires Bun)
 bun run build:binary
@@ -113,6 +135,44 @@ sudo mv ask-human /usr/local/bin/
 
 # Now run from anywhere
 ask-human
+```
+
+**Option C: Run as a daemon** (Keeps running in background)
+
+For **macOS** (launchd):
+```bash
+# Edit daemon config with your Slack tokens
+nano daemon/com.opencode.slack-bridge.plist
+# Replace REPLACE_WITH_YOUR_* placeholders
+
+# Load the daemon
+cp daemon/com.opencode.slack-bridge.plist ~/Library/LaunchAgents/
+launchctl load ~/Library/LaunchAgents/com.opencode.slack-bridge.plist
+
+# Check status
+launchctl list | grep slack-bridge
+
+# View logs
+tail -f /usr/local/var/log/opencode-slack-bridge.log
+```
+
+For **Linux** (systemd):
+```bash
+# Edit service config with your Slack tokens
+nano daemon/opencode-slack-bridge.service
+# Replace REPLACE_WITH_YOUR_* placeholders
+
+# Install and start service
+sudo cp daemon/opencode-slack-bridge.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable opencode-slack-bridge
+sudo systemctl start opencode-slack-bridge
+
+# Check status
+sudo systemctl status opencode-slack-bridge
+
+# View logs
+sudo journalctl -u opencode-slack-bridge -f
 ```
 
 The binary includes the full Bun runtime and all dependencies (~59MB), so you don't need to keep the source code around.

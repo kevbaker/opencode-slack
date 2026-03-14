@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.opencode.slack-bridge</string>
+    
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/ask-human</string>
+    </array>
+    
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>SLACK_BOT_TOKEN</key>
+        <string>REPLACE_WITH_YOUR_BOT_TOKEN</string>
+        <key>SLACK_APP_TOKEN</key>
+        <string>REPLACE_WITH_YOUR_APP_TOKEN</string>
+        <key>SLACK_CHANNEL_ID</key>
+        <string>REPLACE_WITH_YOUR_CHANNEL_ID</string>
+        <key>BRIDGE_PORT</key>
+        <string>3030</string>
+    </dict>
+    
+    <key>RunAtLoad</key>
+    <true/>
+    
+    <key>KeepAlive</key>
+    <true/>
+    
+    <key>StandardOutPath</key>
+    <string>/usr/local/var/log/opencode-slack-bridge.log</string>
+    
+    <key>StandardErrorPath</key>
+    <string>/usr/local/var/log/opencode-slack-bridge.error.log</string>
+    
+    <key>WorkingDirectory</key>
+    <string>/tmp</string>
+</dict>
+</plist>

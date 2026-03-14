@@ -1,0 +1,30 @@
+[Unit]
+Description=OpenCode Slack Bridge - Human-in-the-loop for AI agents
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/ask-human
+Restart=always
+RestartSec=10
+
+# Environment variables (replace with your actual values)
+Environment="SLACK_BOT_TOKEN=REPLACE_WITH_YOUR_BOT_TOKEN"
+Environment="SLACK_APP_TOKEN=REPLACE_WITH_YOUR_APP_TOKEN"
+Environment="SLACK_CHANNEL_ID=REPLACE_WITH_YOUR_CHANNEL_ID"
+Environment="BRIDGE_PORT=3030"
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=opencode-slack-bridge
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Working directory
+WorkingDirectory=/tmp
+
+[Install]
+WantedBy=multi-user.target
