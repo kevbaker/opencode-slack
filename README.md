@@ -57,7 +57,7 @@ This bridge makes it trivial for agents to ask, wait for your answer, and contin
 Install as a daemon with a single command:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/kevbaker/opencode-slack-bridge/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/kevbaker/opencode-slack/main/install.sh | bash
 ```
 
 This will:
@@ -108,8 +108,8 @@ If you prefer to install manually or want to contribute:
 
 ```bash
 # Clone and install
-git clone https://github.com/kevbaker/opencode-slack-bridge.git
-cd opencode-slack-bridge
+git clone https://github.com/kevbaker/opencode-slack.git
+cd opencode-slack
 bun install
 
 # Create config file
@@ -491,7 +491,7 @@ Inspired by the need for human judgment in autonomous AI workflows.
 
 ## Questions or Issues?
 
-- **Issues**: [GitHub Issues](https://github.com/kevbaker/opencode-slack-bridge/issues)
+- **Issues**: [GitHub Issues](https://github.com/kevbaker/opencode-slack/issues)
 - **Documentation**: See `AGENTS.md`, `ARCHITECTURE.md`, and `.agents/specs/`
 - **Slack setup help**: [Slack API Documentation](https://api.slack.com/docs)
 
