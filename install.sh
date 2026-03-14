@@ -2,9 +2,9 @@
 set -e
 
 # OpenCode Slack Bridge Installer
-# Usage: curl -fsSL https://raw.githubusercontent.com/kevbaker/opencode-slack-bridge/main/install.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/kevbaker/opencode-slack/main/install.sh | bash
 
-REPO="kevbaker/opencode-slack-bridge"
+REPO="kevbaker/opencode-slack"
 INSTALL_DIR="/usr/local/bin"
 BINARY_NAME="ask-human"
 CONFIG_DIR="$HOME/.config/opencode-slack-bridge"
