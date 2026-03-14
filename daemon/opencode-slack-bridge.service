@@ -1,0 +1,29 @@
+[Unit]
+Description=OpenCode Slack Bridge - Human-in-the-loop for AI agents
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/ask-human
+Restart=always
+RestartSec=10
+
+# Configuration is read from ~/.ask-human/config
+# Edit that file to set your Slack tokens and channel ID
+# You can also override with environment variables if needed:
+# Environment="SLACK_BOT_TOKEN=xoxb-..."
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=opencode-slack-bridge
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Working directory
+WorkingDirectory=/tmp
+
+[Install]
+WantedBy=multi-user.target

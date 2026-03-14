@@ -52,13 +52,37 @@ This bridge makes it trivial for agents to ask, wait for your answer, and contin
 
 ## Quick Start
 
-### Prerequisites
+### One-Line Install (Recommended)
+
+Install as a daemon with a single command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kevbaker/opencode-slack-bridge/main/install.sh | bash
+```
+
+This will:
+- ✅ Build and install the `ask-human` binary to `/usr/local/bin`
+- ✅ Create config file at `~/.ask-human/config`
+- ✅ Set up daemon/service (launchd for macOS, systemd for Linux)
+- ✅ Install OpenCode tool to `~/.opencode/tools/` (if present)
+
+After installation:
+1. Edit `~/.ask-human/config` with your Slack tokens
+2. Start the daemon (see post-install instructions)
+
+---
+
+### Manual Installation
+
+If you prefer to install manually or want to contribute:
+
+#### Prerequisites
 
 - [Bun](https://bun.sh) installed (`curl -fsSL https://bun.sh/install | bash`)
 - A Slack workspace where you're an admin
 - OpenCode installed
 
-### 1. Create Slack App
+#### 1. Create Slack App
 
 1. Go to https://api.slack.com/apps and click **Create New App** → **From scratch**
 2. Name it "OpenCode Bridge" and select your workspace
@@ -80,7 +104,7 @@ This bridge makes it trivial for agents to ask, wait for your answer, and contin
    - In Slack, right-click the channel → **View channel details**
    - Scroll down and copy the Channel ID (e.g., `C01234567890`)
 
-### 2. Install & Configure
+#### 2. Install & Configure
 
 ```bash
 # Clone and install
@@ -88,19 +112,83 @@ git clone https://github.com/kevbaker/opencode-slack-bridge.git
 cd opencode-slack-bridge
 bun install
 
-# Configure environment
-cp .env.example .env
-# Edit .env with your tokens:
+# Create config file
+mkdir -p ~/.ask-human
+cp config.example ~/.ask-human/config
+nano ~/.ask-human/config
+# Edit with your tokens:
 #   SLACK_BOT_TOKEN=xoxb-...
 #   SLACK_APP_TOKEN=xapp-...
 #   SLACK_CHANNEL_ID=C01234567890
 ```
 
-### 3. Start Bridge
+#### 3. Start Bridge
 
+**Option A: Run directly with Bun** (for development)
 ```bash
+# Create config file first
+mkdir -p ~/.ask-human
+cp config.example ~/.ask-human/config
+nano ~/.ask-human/config  # Edit with your Slack tokens
+
+# Run bridge
 bun src/bridge.ts
 ```
+
+**Option B: Build and install as a binary**
+```bash
+# Build standalone binary (requires Bun)
+bun run build:binary
+
+# Move to your PATH for easy access
+sudo mv ask-human /usr/local/bin/
+
+# Create config file
+mkdir -p ~/.ask-human
+cp config.example ~/.ask-human/config
+nano ~/.ask-human/config  # Edit with your Slack tokens
+
+# Now run from anywhere
+ask-human
+```
+
+**Option C: Run as a daemon** (Keeps running in background)
+
+For **macOS** (launchd):
+```bash
+# Config is read from ~/.ask-human/config
+# (created during installation or manually as shown above)
+
+# Load the daemon
+cp daemon/com.opencode.slack-bridge.plist ~/Library/LaunchAgents/
+launchctl load ~/Library/LaunchAgents/com.opencode.slack-bridge.plist
+
+# Check status
+launchctl list | grep slack-bridge
+
+# View logs
+tail -f /usr/local/var/log/opencode-slack-bridge.log
+```
+
+For **Linux** (systemd):
+```bash
+# Config is read from ~/.ask-human/config
+# (created during installation or manually as shown above)
+
+# Install and start service
+sudo cp daemon/opencode-slack-bridge.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable opencode-slack-bridge
+sudo systemctl start opencode-slack-bridge
+
+# Check status
+sudo systemctl status opencode-slack-bridge
+
+# View logs
+sudo journalctl -u opencode-slack-bridge -f
+```
+
+The binary includes the full Bun runtime and all dependencies (~59MB), so you don't need to keep the source code around.
 
 You should see:
 ```
