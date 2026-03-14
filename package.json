@@ -1,11 +1,50 @@
 {
-  "name": "opencode-slack",
-  "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "name": "opencode-slack-bridge",
+  "version": "0.1.0",
+  "description": "Human-in-the-loop OpenCode plugin - ask questions via Slack",
+  "type": "module",
+  "main": "dist/bridge.js",
+  "bin": {
+    "opencode-slack-bridge": "dist/bridge.js"
   },
-  "author": "",
-  "license": "ISC",
-  "description": ""
+  "files": [
+    "dist/",
+    "src/tool.ts"
+  ],
+  "scripts": {
+    "dev": "bun --watch src/bridge.ts",
+    "start": "bun src/bridge.ts",
+    "build": "bun build src/bridge.ts --outdir dist --target bun",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "test:coverage": "bun test --coverage",
+    "test:manual": "./scripts/test-manual.sh",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "typecheck": "tsc --noEmit",
+    "setup": "./scripts/setup.sh",
+    "install-tool": "./scripts/install-tool.sh"
+  },
+  "keywords": [
+    "opencode",
+    "slack",
+    "human-in-the-loop",
+    "ai",
+    "plugin"
+  ],
+  "author": "Kev Baker",
+  "license": "MIT",
+  "dependencies": {
+    "@opencode-ai/plugin": "latest",
+    "@slack/socket-mode": "^2.0.0",
+    "@slack/web-api": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "bun": ">=1.0.0"
+  }
 }

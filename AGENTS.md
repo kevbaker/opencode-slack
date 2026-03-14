@@ -86,6 +86,20 @@ git push -u origin feature/add-http-endpoints
 - Follow all git safety protocols from the system instructions
 - Ask user for branch name if creating a new branch (or infer from changes)
 
+### SMP (Switch to Main and Pull)
+
+When the user says **SMP**, perform the following git workflow:
+
+1. **Switch to main** - Checkout the main branch
+2. **Pull** - Pull the latest changes from the remote repository
+
+**Example workflow:**
+```bash
+git checkout main && git pull
+```
+
+This is useful for quickly syncing your local main branch with the remote after merging a PR or when starting new work.
+
 ## Code Style Guidelines
 
 ### File Organization
