@@ -23,7 +23,8 @@
     "lint:fix": "eslint src/ --fix",
     "typecheck": "tsc --noEmit",
     "setup": "./scripts/setup.sh",
-    "install-tool": "./scripts/install-tool.sh"
+    "install-tool": "./scripts/install-tool.sh",
+    "check-env": "./scripts/check-env.sh"
   },
   "keywords": [
     "opencode",

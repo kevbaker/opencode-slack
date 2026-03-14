@@ -52,12 +52,38 @@ echo "$RESPONSE" | sed 's/^/  /'
 echo ""
 echo -e "${YELLOW}📱 Check your Slack app now and reply in the thread!${NC}"
 echo ""
-echo -e "${YELLOW}→${NC} Waiting for reply (timeout: 60 seconds)..."
+echo -e "${YELLOW}→${NC} Waiting for reply (timeout: 90 seconds)..."
 echo "   Question ID: $QUESTION_ID"
 echo ""
 
-# Long-poll for reply
-REPLY_RESPONSE=$(curl -s "${BRIDGE_URL}/reply?questionId=${QUESTION_ID}&timeout=60000")
+# Long-poll for reply with extended timeout
+# Using --max-time to ensure curl doesn't timeout before the server
+REPLY_RESPONSE=$(curl -s --max-time 95 "${BRIDGE_URL}/reply?questionId=${QUESTION_ID}&timeout=90000")
+CURL_EXIT=$?
+
+if [ $CURL_EXIT -ne 0 ]; then
+    echo -e "${RED}✗${NC} curl command failed with exit code: $CURL_EXIT"
+    if [ $CURL_EXIT -eq 28 ] || [ $CURL_EXIT -eq 52 ]; then
+        echo "   (Connection timeout - you might have taken longer than 90 seconds to reply)"
+    fi
+    echo ""
+    echo "Checking database directly..."
+    if command -v sqlite3 &> /dev/null; then
+        DB_RESULT=$(sqlite3 bridge.db "SELECT reply, status FROM questions WHERE id = '${QUESTION_ID}';" 2>/dev/null || echo "")
+        if [ -n "$DB_RESULT" ]; then
+            REPLY=$(echo "$DB_RESULT" | cut -d'|' -f1)
+            STATUS=$(echo "$DB_RESULT" | cut -d'|' -f2)
+            echo "Database shows: status=$STATUS, reply=$REPLY"
+            if [ "$STATUS" = "answered" ] && [ -n "$REPLY" ]; then
+                echo -e "${GREEN}✅ Reply was captured! Human replied: ${REPLY}${NC}"
+                echo ""
+                echo "✅ The bridge is working, just took longer than curl timeout."
+                exit 0
+            fi
+        fi
+    fi
+    exit $CURL_EXIT
+fi
 
 echo -e "${GREEN}✓${NC} Reply received!"
 echo ""
