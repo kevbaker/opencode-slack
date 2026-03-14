@@ -61,12 +61,14 @@ curl -fsSL https://raw.githubusercontent.com/kevbaker/opencode-slack-bridge/main
 ```
 
 This will:
-- ✅ Install Bun (if needed)
-- ✅ Build and install the `ask-human` binary
+- ✅ Build and install the `ask-human` binary to `/usr/local/bin`
+- ✅ Create config file at `~/.ask-human/config`
 - ✅ Set up daemon/service (launchd for macOS, systemd for Linux)
-- ✅ Create log directories
+- ✅ Install OpenCode tool to `~/.opencode/tools/` (if present)
 
-After installation, edit the daemon config with your Slack tokens and start it. See the post-install instructions.
+After installation:
+1. Edit `~/.ask-human/config` with your Slack tokens
+2. Start the daemon (see post-install instructions)
 
 ---
 
@@ -102,7 +104,7 @@ If you prefer to install manually or want to contribute:
    - In Slack, right-click the channel → **View channel details**
    - Scroll down and copy the Channel ID (e.g., `C01234567890`)
 
-### 2. Install & Configure
+#### 2. Install & Configure
 
 ```bash
 # Clone and install
@@ -110,9 +112,11 @@ git clone https://github.com/kevbaker/opencode-slack-bridge.git
 cd opencode-slack-bridge
 bun install
 
-# Configure environment
-cp .env.example .env
-# Edit .env with your tokens:
+# Create config file
+mkdir -p ~/.ask-human
+cp config.example ~/.ask-human/config
+nano ~/.ask-human/config
+# Edit with your tokens:
 #   SLACK_BOT_TOKEN=xoxb-...
 #   SLACK_APP_TOKEN=xapp-...
 #   SLACK_CHANNEL_ID=C01234567890
@@ -120,8 +124,14 @@ cp .env.example .env
 
 #### 3. Start Bridge
 
-**Option A: Run directly with Bun**
+**Option A: Run directly with Bun** (for development)
 ```bash
+# Create config file first
+mkdir -p ~/.ask-human
+cp config.example ~/.ask-human/config
+nano ~/.ask-human/config  # Edit with your Slack tokens
+
+# Run bridge
 bun src/bridge.ts
 ```
 
@@ -133,6 +143,11 @@ bun run build:binary
 # Move to your PATH for easy access
 sudo mv ask-human /usr/local/bin/
 
+# Create config file
+mkdir -p ~/.ask-human
+cp config.example ~/.ask-human/config
+nano ~/.ask-human/config  # Edit with your Slack tokens
+
 # Now run from anywhere
 ask-human
 ```
@@ -141,9 +156,8 @@ ask-human
 
 For **macOS** (launchd):
 ```bash
-# Edit daemon config with your Slack tokens
-nano daemon/com.opencode.slack-bridge.plist
-# Replace REPLACE_WITH_YOUR_* placeholders
+# Config is read from ~/.ask-human/config
+# (created during installation or manually as shown above)
 
 # Load the daemon
 cp daemon/com.opencode.slack-bridge.plist ~/Library/LaunchAgents/
@@ -158,9 +172,8 @@ tail -f /usr/local/var/log/opencode-slack-bridge.log
 
 For **Linux** (systemd):
 ```bash
-# Edit service config with your Slack tokens
-nano daemon/opencode-slack-bridge.service
-# Replace REPLACE_WITH_YOUR_* placeholders
+# Config is read from ~/.ask-human/config
+# (created during installation or manually as shown above)
 
 # Install and start service
 sudo cp daemon/opencode-slack-bridge.service /etc/systemd/system/

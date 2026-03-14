@@ -1,6 +1,9 @@
 #!/usr/bin/env bun
 
 import { Database } from 'bun:sqlite';
+import { existsSync } from 'fs';
+import { join } from 'path';
+import { homedir } from 'os';
 
 import { SocketModeClient } from '@slack/socket-mode';
 import { WebClient } from '@slack/web-api';
@@ -8,32 +11,77 @@ import { WebClient } from '@slack/web-api';
 import type { Question, AskRequest, AskResponse, ReplyResponse } from './types';
 import { BridgeError } from './types';
 
-// Configuration from environment variables
-const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN;
-const SLACK_APP_TOKEN = process.env.SLACK_APP_TOKEN;
-const SLACK_CHANNEL_ID = process.env.SLACK_CHANNEL_ID;
-const BRIDGE_PORT = parseInt(process.env.BRIDGE_PORT || '3030', 10);
+// Configuration paths
+const CONFIG_DIR = join(homedir(), '.ask-human');
+const CONFIG_FILE = join(CONFIG_DIR, 'config');
+const DB_FILE = join(CONFIG_DIR, 'bridge.db');
 
-// Validate required environment variables
-function validateConfig(): void {
+// Load configuration from file or environment variables
+interface Config {
+  SLACK_BOT_TOKEN: string;
+  SLACK_APP_TOKEN: string;
+  SLACK_CHANNEL_ID: string;
+  BRIDGE_PORT: number;
+}
+
+async function loadConfig(): Promise<Config> {
+  const config: Partial<Config> = {
+    BRIDGE_PORT: 3030,
+  };
+  
+  // Try to read from config file first
+  if (existsSync(CONFIG_FILE)) {
+    const configContent = await Bun.file(CONFIG_FILE).text();
+    const lines = configContent.split('\n');
+    
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      
+      const [key, ...valueParts] = trimmed.split('=');
+      const value = valueParts.join('=').trim();
+      
+      if (key && value) {
+        if (key === 'BRIDGE_PORT') {
+          config.BRIDGE_PORT = parseInt(value, 10);
+        } else {
+          (config as any)[key] = value;
+        }
+      }
+    }
+  }
+  
+  // Environment variables override config file
+  config.SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || config.SLACK_BOT_TOKEN;
+  config.SLACK_APP_TOKEN = process.env.SLACK_APP_TOKEN || config.SLACK_APP_TOKEN;
+  config.SLACK_CHANNEL_ID = process.env.SLACK_CHANNEL_ID || config.SLACK_CHANNEL_ID;
+  if (process.env.BRIDGE_PORT) {
+    config.BRIDGE_PORT = parseInt(process.env.BRIDGE_PORT, 10);
+  }
+  
+  return config as Config;
+}
+
+// Validate required configuration
+function validateConfig(config: Partial<Config>): asserts config is Config {
   const missing: string[] = [];
   
-  if (!SLACK_BOT_TOKEN) missing.push('SLACK_BOT_TOKEN');
-  if (!SLACK_APP_TOKEN) missing.push('SLACK_APP_TOKEN');
-  if (!SLACK_CHANNEL_ID) missing.push('SLACK_CHANNEL_ID');
+  if (!config.SLACK_BOT_TOKEN) missing.push('SLACK_BOT_TOKEN');
+  if (!config.SLACK_APP_TOKEN) missing.push('SLACK_APP_TOKEN');
+  if (!config.SLACK_CHANNEL_ID) missing.push('SLACK_CHANNEL_ID');
   
   if (missing.length > 0) {
-    console.error('❌ Missing required environment variables:');
+    console.error('❌ Missing required configuration:');
     missing.forEach(key => console.error(`   - ${key}`));
-    console.error('\nPlease set these in your .env file.');
-    console.error('See .env.example for required format.\n');
+    console.error(`\nPlease set these in ${CONFIG_FILE} or as environment variables.`);
+    console.error('See https://github.com/kevbaker/opencode-slack-bridge for setup instructions.\n');
     process.exit(1);
   }
 }
 
 // Initialize SQLite database
 function initializeDatabase(): Database {
-  const db = new Database('bridge.db');
+  const db = new Database(DB_FILE);
   
   // Create questions table
   db.run(`
@@ -130,11 +178,12 @@ class SlackBridge {
   
   constructor(
     private db: Database,
-    private channelId: string
+    private channelId: string,
+    private config: Config
   ) {
-    this.webClient = new WebClient(SLACK_BOT_TOKEN);
+    this.webClient = new WebClient(config.SLACK_BOT_TOKEN);
     this.socketClient = new SocketModeClient({
-      appToken: SLACK_APP_TOKEN!,
+      appToken: config.SLACK_APP_TOKEN!,
     });
     this.store = new QuestionStore(db);
     
@@ -277,9 +326,9 @@ class SlackBridge {
 }
 
 // HTTP Server
-async function startHTTPServer(bridge: SlackBridge): Promise<void> {
+async function startHTTPServer(bridge: SlackBridge, config: Config): Promise<void> {
   const server = Bun.serve({
-    port: BRIDGE_PORT,
+    port: config.BRIDGE_PORT,
     hostname: '127.0.0.1', // Localhost only for security
     idleTimeout: 120, // 120 seconds to support long-polling with 60s+ timeouts
     
@@ -365,19 +414,28 @@ async function startHTTPServer(bridge: SlackBridge): Promise<void> {
 async function main(): Promise<void> {
   console.log('🚀 Starting opencode-slack-bridge...\n');
   
-  // Validate configuration
-  validateConfig();
+  // Load and validate configuration
+  const config = await loadConfig();
+  validateConfig(config);
   console.log('✓ Configuration validated');
+  console.log(`✓ Config loaded from: ${existsSync(CONFIG_FILE) ? CONFIG_FILE : 'environment variables'}`);
+  
+  // Ensure config directory exists
+  if (!existsSync(CONFIG_DIR)) {
+    const fs = await import('fs/promises');
+    await fs.mkdir(CONFIG_DIR, { recursive: true });
+    console.log(`✓ Created config directory: ${CONFIG_DIR}`);
+  }
   
   // Initialize database
   const db = initializeDatabase();
   
   // Initialize Slack bridge
-  const bridge = new SlackBridge(db, SLACK_CHANNEL_ID!);
+  const bridge = new SlackBridge(db, config.SLACK_CHANNEL_ID, config);
   await bridge.start();
   
   // Start HTTP server
-  await startHTTPServer(bridge);
+  await startHTTPServer(bridge, config);
   
   console.log('\n✅ Bridge is ready!');
   console.log('Listening for questions from OpenCode...\n');

@@ -1,0 +1,17 @@
+# OpenCode Slack Bridge Configuration
+# Copy this file to ~/.ask-human/config and fill in your values
+
+# Slack Bot Token (starts with xoxb-)
+# Get from: https://api.slack.com/apps → Your App → OAuth & Permissions
+SLACK_BOT_TOKEN=xoxb-your-bot-token-here
+
+# Slack App Token (starts with xapp-)
+# Get from: https://api.slack.com/apps → Your App → Basic Information → App-Level Tokens
+SLACK_APP_TOKEN=xapp-your-app-token-here
+
+# Slack Channel ID (e.g., C01234567890)
+# Get from: Slack → Right-click channel → View channel details → Copy Channel ID
+SLACK_CHANNEL_ID=C01234567890
+
+# Bridge HTTP server port (optional, defaults to 3030)
+BRIDGE_PORT=3030

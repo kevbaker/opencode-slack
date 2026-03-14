@@ -10,17 +10,8 @@
         <string>/usr/local/bin/ask-human</string>
     </array>
     
-    <key>EnvironmentVariables</key>
-    <dict>
-        <key>SLACK_BOT_TOKEN</key>
-        <string>REPLACE_WITH_YOUR_BOT_TOKEN</string>
-        <key>SLACK_APP_TOKEN</key>
-        <string>REPLACE_WITH_YOUR_APP_TOKEN</string>
-        <key>SLACK_CHANNEL_ID</key>
-        <string>REPLACE_WITH_YOUR_CHANNEL_ID</string>
-        <key>BRIDGE_PORT</key>
-        <string>3030</string>
-    </dict>
+    <!-- Configuration is read from ~/.ask-human/config -->
+    <!-- Edit that file to set your Slack tokens and channel ID -->
     
     <key>RunAtLoad</key>
     <true/>

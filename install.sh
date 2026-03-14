@@ -84,8 +84,18 @@ fi
 echo "✓ Binary installed"
 echo ""
 
-# Create config directory
-mkdir -p "$CONFIG_DIR"
+# Create config directory and example config
+echo "📁 Setting up configuration..."
+mkdir -p "$HOME/.ask-human"
+
+if [ ! -f "$HOME/.ask-human/config" ]; then
+    cp config.example "$HOME/.ask-human/config"
+    echo "✓ Created config file: ~/.ask-human/config"
+    echo "  ⚠️  Edit this file with your Slack tokens before starting!"
+else
+    echo "✓ Config file already exists: ~/.ask-human/config"
+fi
+echo ""
 
 # Copy daemon configs
 echo "📋 Installing daemon configurations..."
@@ -134,8 +144,8 @@ echo ""
 echo "📝 Next steps:"
 echo ""
 echo "1. Configure your Slack tokens:"
-echo "   Edit: $DAEMON_FILE"
-echo "   Replace REPLACE_WITH_YOUR_* placeholders with your actual tokens"
+echo "   Edit: ~/.ask-human/config"
+echo "   Replace the placeholder values with your actual Slack tokens"
 echo ""
 echo "2. Get your Slack tokens:"
 echo "   - Create Slack app: https://api.slack.com/apps"
