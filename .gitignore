@@ -16,6 +16,9 @@ dist/
 *.js.map
 *.d.ts
 
+# Compiled binaries
+ask-human
+
 # IDE
 .vscode/
 .idea/

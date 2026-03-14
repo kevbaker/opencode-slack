@@ -98,9 +98,24 @@ cp .env.example .env
 
 ### 3. Start Bridge
 
+**Option A: Run directly with Bun**
 ```bash
 bun src/bridge.ts
 ```
+
+**Option B: Build and install as a binary** (Recommended)
+```bash
+# Build standalone binary (requires Bun)
+bun run build:binary
+
+# Move to your PATH for easy access
+sudo mv ask-human /usr/local/bin/
+
+# Now run from anywhere
+ask-human
+```
+
+The binary includes the full Bun runtime and all dependencies (~59MB), so you don't need to keep the source code around.
 
 You should see:
 ```
