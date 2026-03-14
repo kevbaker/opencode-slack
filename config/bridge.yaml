@@ -1,0 +1,23 @@
+# Bridge Service Configuration
+# Infrastructure settings for the opencode-slack-bridge daemon
+
+server:
+  host: "127.0.0.1"           # Localhost only (security: no external access)
+  port: ${BRIDGE_PORT:-3030}  # HTTP server port (from env or default)
+
+slack:
+  botToken: ${SLACK_BOT_TOKEN}      # Required: xoxb-... token
+  appToken: ${SLACK_APP_TOKEN}      # Required: xapp-... token for Socket Mode
+  channelId: ${SLACK_CHANNEL_ID}    # Required: Channel where questions sent
+
+database:
+  path: "./bridge.db"         # SQLite database file location
+  
+timeouts:
+  defaultReplyTimeout: 60000  # Default timeout for replies (60 seconds)
+  maxReplyTimeout: 300000     # Maximum allowed timeout (5 minutes)
+  socketModeReconnect: 5000   # Socket Mode reconnection delay
+
+logging:
+  level: "info"               # Log level: debug | info | warn | error
+  format: "text"              # Log format: text | json
