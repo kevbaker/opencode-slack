@@ -281,6 +281,7 @@ async function startHTTPServer(bridge: SlackBridge): Promise<void> {
   const server = Bun.serve({
     port: BRIDGE_PORT,
     hostname: '127.0.0.1', // Localhost only for security
+    idleTimeout: 120, // 120 seconds to support long-polling with 60s+ timeouts
     
     async fetch(req) {
       const url = new URL(req.url);
